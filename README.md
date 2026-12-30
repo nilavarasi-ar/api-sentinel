@@ -5,11 +5,12 @@
 ## Project Overview
 
 API Sentinel is an industry-inspired REST API test automation
-project built using Python, Requests, and Pytest.
+framework built using Python, Requests, and Pytest.
 
-The project focuses on functional testing, negative testing,
-response validation, data consistency, header validation,
-and expected failure handling.
+The framework provides functional testing, authentication testing,
+positive and negative testing, JSON schema validation, centralized
+configuration management, reusable API client integration,
+regression testing, and HTML reporting.
 
 ## Technology Stack
 
@@ -17,11 +18,25 @@ and expected failure handling.
 - Requests
 - Pytest
 - Pytest HTML
+- JSON Schema
 - JSONPlaceholder REST API
+- DummyJSON REST API
 - Visual Studio Code
 - Git & GitHub
 
-## Current Test Coverage
+## Key Features
+
+- CRUD API automation
+- Positive and negative test scenarios
+- Bearer token authentication testing
+- JSON schema validation
+- Centralized configuration management
+- Reusable API client
+- Expected failure handling using Pytest XFAIL
+- Full regression testing
+- Self-contained HTML test reports
+
+## Test Coverage
 
 | Test Case ID | Test Scenario | Status |
 |---|---|---|
@@ -47,32 +62,114 @@ and expected failure handling.
 | API_PATCH_003 | Validate unchanged fields | Passed |
 | API_PATCH_004 | Update a nonexistent resource | XFAIL |
 | API_DELETE_001 | Delete an existing resource | Passed |
+| API_DELETE_002 | Validate DELETE response body | Passed |
+| API_DELETE_003 | Delete a nonexistent resource | Passed |
+| API_AUTH_001 | Generate access token | Passed |
+| API_AUTH_002 | Login with invalid credentials | Passed |
+| API_AUTH_003 | Access protected API with valid token | Passed |
+| API_AUTH_004 | Access protected API with invalid token | Passed |
+| API_AUTH_005 | Access protected API without token | Passed |
+| API_SCHEMA_001 | Validate GET response JSON schema | Passed |
 
 ## Latest Regression Results
 
-Execution Date: 14 December 2026
+Execution Date: 30 December 2026
 
 | Metric | Result |
 |---|---|
-| Total Test Cases | 22 |
-| Passed | 21 |
+| Total Test Cases | 30 |
+| Passed | 29 |
 | Expected Failures (XFAIL) | 1 |
 | Unexpected Failures | 0 |
-| Execution Time | 23.84 seconds |
+| Pass Rate | 96.67% |
+| Execution Time | 25.57 seconds |
+
+### Module-wise Test Summary
+
+| Module | Total | Passed | XFAIL |
+|---|---:|---:|---:|
+| GET | 6 | 6 | 0 |
+| POST | 5 | 5 | 0 |
+| PUT | 6 | 6 | 0 |
+| PATCH | 4 | 3 | 1 |
+| DELETE | 3 | 3 | 0 |
+| Authentication | 5 | 5 | 0 |
+| Schema Validation | 1 | 1 | 0 |
+| **Total** | **30** | **29** | **1** |
+
+## Framework Architecture
+
+```text
+Test Cases
+    |
+    v
+Reusable API Client
+    |
+    +---- Centralized Configuration
+    |
+    v
+Python Requests Library
+    |
+    v
+REST API Services
+    |
+    v
+Response Validation
+    |
+    v
+Pytest HTML Report
+```
+
+### Centralized Configuration
+
+The config/config.py module manages:
+
+- Base URL
+- Authentication Base URL
+- Request timeout
+
+This eliminates repeated configuration values across test files
+and simplifies framework maintenance.
+
+### Reusable API Client
+
+The clients/api_client.py module provides reusable HTTP methods:
+
+- GET
+- POST
+- PUT
+- PATCH
+- DELETE
+
+It centralizes URL construction, request payload handling,
+optional headers, and request timeout configuration.
+
+Example:
+
+```python
+from clients.api_client import APIClient
+
+api_client = APIClient()
+
+response = api_client.get("/posts/1")
+
+assert response.status_code == 200
+```
 
 ## Known API Limitation
 
-The JSONPlaceholder demo API returned HTTP 200 instead
-of the expected HTTP 404 when a PATCH request was sent
-for a nonexistent resource.
+The JSONPlaceholder demo API returned HTTP 200 instead of the
+expected HTTP 404 when a PATCH request was sent for a
+nonexistent resource.
 
-This observed behaviour is documented using Pytest's
-XFAIL marker without changing the expected assertion
-simply to make the test pass.
+This observed behaviour is documented using Pytest's strict
+XFAIL marker without changing the expected assertion simply
+to make the test pass.
 
 ## Testing Concepts Covered
 
 - REST API functional testing
+- CRUD operations
 - Positive and negative testing
 - HTTP status code validation
 - Request payload validation
@@ -83,78 +180,155 @@ simply to make the test pass.
 - Resource ID consistency validation
 - Unchanged field validation
 - Multi-request data comparison
-- Expected failure handling using Pytest XFAIL
+- Access token generation
+- Bearer token authentication
+- Valid, invalid, and missing token validation
+- JSON schema validation
+- Centralized configuration management
+- Object-oriented programming
+- Code reusability
+- Expected failure handling
 - Regression testing
+- HTML reporting
 
 ## Project Structure
 
-    api-sentinel/
-    ├── tests/
-    │   ├── test_get_api.py
-    │   ├── test_post_api.py
-    │   ├── test_put_api.py
-    │   ├── test_patch_api.py
-    │   └── test_delete_api.py
-    ├── .gitignore
-    ├── requirements.txt
-    └── README.md
+```text
+api-sentinel/
+├── clients/
+│   ├── __init__.py
+│   └── api_client.py
+├── config/
+│   ├── __init__.py
+│   └── config.py
+├── tests/
+│   ├── test_get_api.py
+│   ├── test_post_api.py
+│   ├── test_put_api.py
+│   ├── test_patch_api.py
+│   ├── test_delete_api.py
+│   ├── test_auth_api.py
+│   └── test_schema_api.py
+├── reports/
+│   └── report.html
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+The reports directory contains locally generated test reports.
 
 ## Installation
 
-    python -m venv .venv
+Create a virtual environment:
 
-    .\.venv\Scripts\Activate.ps1
+```powershell
+python -m venv .venv
+```
 
-    python -m pip install -r requirements.txt
+Activate the virtual environment on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install project dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
 
 ## Test Execution
 
 Run all test cases:
 
-    python -m pytest tests/ -v
+```powershell
+python -m pytest tests/ -v
+```
 
-Run tests with expected failure details:
+Run regression tests with expected failure details:
 
-    python -m pytest tests/ -v -rx
+```powershell
+python -m pytest tests/ -v -rx
+```
 
 Run individual API tests:
 
-    python -m pytest tests/test_get_api.py -v -s
+```powershell
+python -m pytest tests/test_get_api.py -v -s
+python -m pytest tests/test_post_api.py -v -s
+python -m pytest tests/test_put_api.py -v -s
+python -m pytest tests/test_patch_api.py -v -s
+python -m pytest tests/test_delete_api.py -v -s
+python -m pytest tests/test_auth_api.py -v -s
+python -m pytest tests/test_schema_api.py -v -s
+```
 
-    python -m pytest tests/test_post_api.py -v -s
+## HTML Report Generation
 
-    python -m pytest tests/test_put_api.py -v -s
+Create the reports directory if it does not exist:
 
-    python -m pytest tests/test_patch_api.py -v -s
+```powershell
+mkdir reports
+```
 
-    python -m pytest tests/test_delete_api.py -v -s
+Generate a self-contained HTML report:
 
-## Application Under Test
+```powershell
+python -m pytest tests/ -v -rx --html=reports/report.html --self-contained-html
+```
+
+Open the generated report on Windows:
+
+```powershell
+Start-Process reports/report.html
+```
+
+## Applications Under Test
+
+### JSONPlaceholder
 
 https://jsonplaceholder.typicode.com/
 
-JSONPlaceholder is a public demo REST API.
-Create, update, and delete operations are simulated
-and do not permanently modify server-side resources.
+Used for CRUD API testing and JSON schema validation.
+
+Create, update, and delete operations are simulated and do not
+permanently modify server-side resources.
+
+### DummyJSON
+
+https://dummyjson.com/
+
+Used for authentication testing, access token generation,
+and protected API validation using public demo credentials.
 
 ## Project Roadmap
 
-- [x] Phase 1 - Project setup
-- [x] Phase 2 - GET API testing
-- [x] Phase 3 - POST API testing
-- [x] Phase 4 - PUT API testing
-- [x] Phase 5 - PATCH API testing
-- [ ] Phase 6 - DELETE API testing (1 of 3 completed)
-- [ ] Phase 7 - Authentication testing
-- [ ] Phase 8 - JSON schema validation
-- [ ] Phase 9 - Reusable framework and fixtures
-- [ ] Phase 10 - HTML and Allure reporting
-- [ ] Phase 11 - CI/CD integration
+- [x] Phase 1 - Project Environment Setup
+- [x] Phase 2 - GET API Testing
+- [x] Phase 3 - POST API Testing
+- [x] Phase 4 - PUT API Testing
+- [x] Phase 5 - PATCH API Testing
+- [x] Phase 6 - DELETE API Testing
+- [x] Phase 7 - Authentication Testing
+- [x] Phase 8 - JSON Schema Validation
+- [x] Phase 9 - Centralized Configuration Management
+- [x] Phase 10 - Reusable API Client Integration
+- [x] Phase 11 - Full Regression Testing
+- [x] Phase 12 - HTML Reporting
+- [ ] Phase 13 - GitHub Actions CI Integration
 
 ## Project Status
 
-In Progress - Phase 6.
+Local automation framework implementation completed.
+
+30 automated test cases implemented and executed:
+29 passed, 1 expected failure, and 0 unexpected failures.
+
+GitHub Actions CI integration is planned as the final phase.
 
 ## Author
 
 Nilavarasi Raj
+
+GitHub: https://github.com/nilavarasi-raj
